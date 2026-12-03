@@ -1,0 +1,56 @@
+# ReclutaFácil: API + PWA.
+# - Ningún contenedor publica puertos en el host: el proxy inverso (nginx) del EC2 los
+#   alcanza por la red de Docker y los expone por HTTPS en /front-N/ y /api-N/.
+# - La base es el MySQL 8 compartido por los 3 proyectos (infra/docker-compose.yml).
+# - STACK separa los ambientes: rf-test y rf-prod (contenedores rf-test-api, rf-prod-front…).
+# Uso: docker compose -p $STACK --env-file <archivo .env> up -d --build
+
+services:
+  api:
+    build:
+      context: ./service
+      target: runtime
+    image: reclutafacil-api:${STACK:-rf-local}
+    container_name: ${STACK:-rf-local}-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: ${DB_HOST:-mysql}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:?Falta DB_NAME}
+      DB_USER: ${DB_USER:?Falta DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET}
+      JWT_TTL_HOURS: ${JWT_TTL_HOURS:-12}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-jefe@reclutafacil.mx}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Jefe de Área}
+    expose:
+      - "3000"
+    networks:
+      - proxy
+
+  front:
+    build:
+      context: ./client
+      target: runtime
+      args:
+        BASE_PATH: ${FRONT_PATH:-/front-1/}
+        VITE_API_URL: ${API_PATH:-/api-1}
+    image: reclutafacil-front:${STACK:-rf-local}
+    container_name: ${STACK:-rf-local}-front
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    expose:
+      - "80"
+    networks:
+      - proxy
+
+networks:
+  # Red compartida con nginx y MySQL (la crea infra/docker-compose.yml)
+  proxy:
+    name: ${DOCKER_NETWORK:-proxy-net}
+    external: true
