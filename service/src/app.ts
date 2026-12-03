@@ -2,7 +2,12 @@ import express from "express";
 import helmet from "helmet";
 import { config } from "./config.js";
 import { errorHandler } from "./lib/http.js";
+import { requireAuth } from "./middleware/auth.js";
 import { authRouter } from "./routes/auth.js";
+import { candidatesRouter } from "./routes/candidates.js";
+import { dashboardRouter } from "./routes/dashboard.js";
+import { interviewsRouter } from "./routes/interviews.js";
+import { vacanciesRouter } from "./routes/vacancies.js";
 
 /**
  * La API vive detrás del proxy inverso (nginx) del EC2, por ejemplo en /api-1/.
@@ -30,6 +35,12 @@ export function createApp() {
   });
 
   app.use("/auth", authRouter);
+  // Todo lo demás exige sesión; cada router define además qué roles entran.
+  app.use(requireAuth);
+  app.use(dashboardRouter);
+  app.use("/candidates", candidatesRouter);
+  app.use("/vacancies", vacanciesRouter);
+  app.use("/interviews", interviewsRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ message: "Ruta no encontrada." });
