@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno: viven en Jenkins como credentials, nunca en el repo
+.env
+.env.*
+!.env.example
+
+# Certificados
+*.pem
+infra/certbot/
+
+.DS_Store
+npm-debug.log*
