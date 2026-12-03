@@ -15,6 +15,8 @@ export const pool = mysql.createPool({
   database: config.DB_NAME,
   connectionLimit: 10,
   timezone: "Z",
+  // MySQL 8 (caching_sha2_password) sin TLS dentro de la red privada de Docker
+  allowPublicKeyRetrieval: true,
 });
 
 pool.on("connection", (conn) => {
@@ -31,6 +33,7 @@ export async function ensureDatabase() {
     port: config.DB_PORT,
     user: config.DB_USER,
     password: config.DB_PASSWORD,
+    allowPublicKeyRetrieval: true,
   });
   await conn.query(`CREATE DATABASE IF NOT EXISTS \`${config.DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`);
   await conn.end();
