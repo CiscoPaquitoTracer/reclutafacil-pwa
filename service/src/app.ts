@@ -2,11 +2,13 @@ import express from "express";
 import helmet from "helmet";
 import { config } from "./config.js";
 import { errorHandler } from "./lib/http.js";
-import { requireAuth } from "./middleware/auth.js";
+import { boss, requireAuth } from "./middleware/auth.js";
 import { authRouter } from "./routes/auth.js";
 import { candidatesRouter } from "./routes/candidates.js";
 import { dashboardRouter } from "./routes/dashboard.js";
 import { interviewsRouter } from "./routes/interviews.js";
+import { profilesRouter } from "./routes/profiles.js";
+import { teamRouter } from "./routes/team.js";
 import { vacanciesRouter } from "./routes/vacancies.js";
 
 /**
@@ -41,6 +43,9 @@ export function createApp() {
   app.use("/candidates", candidatesRouter);
   app.use("/vacancies", vacanciesRouter);
   app.use("/interviews", interviewsRouter);
+  app.use("/profiles", profilesRouter);
+  app.use(["/team", "/departments"], boss);
+  app.use(teamRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ message: "Ruta no encontrada." });
