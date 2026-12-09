@@ -7,7 +7,6 @@ const USER_KEY = "rf_user";
 
 type AuthValue = {
   user: SessionUser | null;
-  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 };
 
@@ -49,12 +48,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(u);
   };
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await api.send<{ token: string; user: SessionUser }>("POST", "/auth/login", { email, password });
-    tokenStore.set(res.token);
-    save(res.user);
-  }, []);
-
   useEffect(() => {
     setUnauthorizedHandler(logout);
     if (tokenStore.get() && navigator.onLine) {
@@ -65,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [logout]);
 
-  const value = useMemo(() => ({ user, login, logout }), [user, login, logout]);
+  const value = useMemo(() => ({ user, logout }), [user, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

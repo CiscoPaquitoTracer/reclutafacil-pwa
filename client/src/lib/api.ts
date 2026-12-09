@@ -46,7 +46,7 @@ async function request(path: string, init: RequestInit = {}) {
     throw new ApiError(0, navigator.onLine ? "No se pudo contactar al servidor." : OFFLINE_MESSAGE);
   }
 
-  if (res.status === 401 && path !== "/auth/login") onUnauthorized();
+  if (res.status === 401) onUnauthorized();
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new ApiError(res.status, body.message ?? "Ocurrió un error.", body.errors);
