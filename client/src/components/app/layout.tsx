@@ -55,10 +55,10 @@ function UserMenu() {
   );
 }
 
-/** Layout con sesión: sin sesión no muestra nada. */
+/** Layout con sesión: si no hay sesión manda al login. */
 export function AppLayout() {
   const { user } = useAuth();
-  if (!user) return null;
+  if (!user) return <Navigate to="/login" replace />;
 
   return (
     <div className="flex min-h-svh">
@@ -85,7 +85,7 @@ export function AppLayout() {
 /** Restringe una página a ciertos roles; a los demás los manda a su inicio. */
 export function RoleGate({ roles }: { roles: Role[] }) {
   const { user } = useAuth();
-  if (!user) return null;
+  if (!user) return <Navigate to="/login" replace />;
   if (!roles.includes(user.role)) return <Navigate to={user.role === "director" ? "/perfiles" : "/"} replace />;
   return <Outlet />;
 }
