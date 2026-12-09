@@ -51,7 +51,7 @@ export function LoginPage() {
 
       <section className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-6">
-          <Logo className="text-sidebar lg:hidden" />
+          
           <div className="space-y-1">
             <h2 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h2>
             <p className="text-sm text-muted-foreground">Accede al panel de reclutamiento.</p>
@@ -69,15 +69,7 @@ export function LoginPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Contraseña</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="h-10"
-                aria-invalid={!!fieldErrors?.password}
-              />
+             
               {fieldErrors?.password && <p className="text-xs text-destructive">{fieldErrors.password[0]}</p>}
             </div>
             {error && !fieldErrors && <p className="text-sm text-destructive">{error}</p>}
