@@ -37,14 +37,9 @@ export function LoginPage() {
   }
 
   return (
-    
-            {error && !fieldErrors && <p className="text-sm text-destructive">{error}</p>}
+    <>{error && !fieldErrors && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="h-10 w-full" disabled={pending || !online}>
               {pending ? "Entrando…" : "Entrar"}
             </Button>
-          </form>
-        </div>
-      </section>
-    </main>
-  );
+    </>
 }
