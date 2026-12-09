@@ -6,6 +6,7 @@ import { AppLayout, RoleGate } from "@/components/app/layout";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { queryClient } from "@/lib/queries";
+import { LoginPage } from "@/pages/login";
 import "./index.css";
 
 // Cada página es su propio archivo JS (se descargan al entrar; el service worker las guarda todas).
@@ -31,6 +32,7 @@ createRoot(document.getElementById("root")!).render(
         {/* basename: la app vive en una subruta del dominio (p. ej. /front-1/) */}
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Routes>
+            <Route path="/login" element={<LoginPage />} />
             <Route element={<AppLayout />}>
               <Route element={<RoleGate roles={["jefe_area", "reclutador"]} />}>
                 <Route index element={<DashboardPage />} />
