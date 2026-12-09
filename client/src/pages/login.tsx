@@ -39,7 +39,6 @@ export function LoginPage() {
   return (
     <main className="grid min-h-svh place-items-center bg-background p-6">
       <div className="w-full max-w-sm space-y-8">
-        <Logo />
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h1>
           <p className="text-sm text-muted-foreground">Ingresa con tu correo y contraseña.</p>
