@@ -37,7 +37,41 @@ export function LoginPage() {
   }
 
   return (
-    
+    <main className="grid min-h-svh lg:grid-cols-2">
+      <section className="hidden flex-col justify-between bg-sidebar p-10 text-sidebar-foreground lg:flex">
+        <Logo className="text-white" />
+        <div className="max-w-md space-y-4">
+          <h1 className="text-3xl font-semibold tracking-tight text-white">Organiza, conecta y contrata mejor.</h1>
+          <p className="text-sidebar-foreground/80">
+            Centraliza a tus candidatos, conoce en qué etapa está cada uno y no vuelvas a olvidar una entrevista.
+          </p>
+        </div>
+        <p className="text-xs text-sidebar-foreground/60">Capital Humano · Instálala en tu teléfono o computadora</p>
+      </section>
+
+      <section className="flex items-center justify-center p-6">
+        <div className="w-full max-w-sm space-y-6">
+          
+          <div className="space-y-1">
+            <h2 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h2>
+            <p className="text-sm text-muted-foreground">Accede al panel de reclutamiento.</p>
+          </div>
+          {!online && (
+            <p className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <WifiOff className="size-4 shrink-0" /> Sin conexión. Necesitas internet para iniciar sesión.
+            </p>
+          )}
+          <form onSubmit={onSubmit} className="space-y-4" noValidate>
+            <div className="space-y-2">
+              <Label htmlFor="email">Correo</Label>
+              <Input id="email" name="email" type="email" autoComplete="username" required className="h-10" aria-invalid={!!fieldErrors?.email} />
+              {fieldErrors?.email && <p className="text-xs text-destructive">{fieldErrors.email[0]}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Contraseña</Label>
+             
+              {fieldErrors?.password && <p className="text-xs text-destructive">{fieldErrors.password[0]}</p>}
+            </div>
             {error && !fieldErrors && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="h-10 w-full" disabled={pending || !online}>
               {pending ? "Entrando…" : "Entrar"}
