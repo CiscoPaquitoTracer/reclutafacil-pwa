@@ -1,0 +1,99 @@
+# Proxy inverso de los 3 proyectos con un solo certificado HTTPS.
+# Los contenedores no publican puertos: nginx los alcanza por nombre en la red proxy-net.
+# El DNS interno de Docker (127.0.0.11) resuelve en cada petición, así nginx arranca
+# aunque algún proyecto todavía no esté desplegado.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+# HTTP: solo para el reto de Let's Encrypt y para redirigir a HTTPS
+server {
+    listen 80;
+    server_name ${DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # PDFs de perfiles de puesto (hasta 4 MB por envío)
+    client_max_body_size 6m;
+
+    # ---------------- Proyecto 1: ReclutaFácil (prod) ----------------
+    location = /front-1 { return 301 /front-1/; }
+    location /front-1/ {
+        set $up rf-prod-front:80;
+        rewrite ^/front-1/(.*)$ /$1 break;
+        proxy_pass http://$up;
+    }
+    location /api-1/ {
+        set $up rf-prod-api:3000;
+        rewrite ^/api-1/(.*)$ /$1 break;
+        proxy_pass http://$up;
+    }
+
+    # ---------------- Proyecto 1: ReclutaFácil (test) ----------------
+    location = /front-1-test { return 301 /front-1-test/; }
+    location /front-1-test/ {
+        set $up rf-test-front:80;
+        rewrite ^/front-1-test/(.*)$ /$1 break;
+        proxy_pass http://$up;
+    }
+    location /api-1-test/ {
+        set $up rf-test-api:3000;
+        rewrite ^/api-1-test/(.*)$ /$1 break;
+        proxy_pass http://$up;
+    }
+
+    # ---------------- Proyecto 2 ----------------
+    # Cambia el nombre del contenedor y el puerto interno por los del proyecto 2.
+    location = /front-2 { return 301 /front-2/; }
+    location /front-2/ {
+        set $up proyecto2-front:80;
+        rewrite ^/front-2/(.*)$ /$1 break;
+        proxy_pass http://$up;
+    }
+    location /api-2/ {
+        set $up proyecto2-api:8080;
+        rewrite ^/api-2/(.*)$ /$1 break;
+        proxy_pass http://$up;
+    }
+
+    # ---------------- Proyecto 3 ----------------
+    location = /front-3 { return 301 /front-3/; }
+    location /front-3/ {
+        set $up proyecto3-front:80;
+        rewrite ^/front-3/(.*)$ /$1 break;
+        proxy_pass http://$up;
+    }
+    location /api-3/ {
+        set $up proyecto3-api:8080;
+        rewrite ^/api-3/(.*)$ /$1 break;
+        proxy_pass http://$up;
+    }
+
+    location = / {
+        return 302 /front-1/;
+    }
+}

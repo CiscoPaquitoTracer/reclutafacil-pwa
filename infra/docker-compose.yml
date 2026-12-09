@@ -1,0 +1,65 @@
+# Infraestructura COMPARTIDA del EC2 (se levanta una sola vez, no por proyecto):
+#   - nginx: proxy inverso, única entrada por 80/443 con HTTPS para los 3 proyectos
+#   - certbot: genera y renueva los certificados de Let's Encrypt
+#   - mysql: MySQL 8 compartido (cada proyecto usa su propia base)
+# Puertos abiertos en el grupo de seguridad: 22, 8080 (Jenkins), 80, 443 y 3306.
+#
+# Uso en el EC2:
+#   cp .env.example .env    # y llénalo
+#   ./init-letsencrypt.sh   # solo la primera vez: obtiene el certificado
+#   docker compose up -d
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - proxy
+
+  nginx:
+    image: nginx:alpine
+    container_name: proxy
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Falta DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # La imagen de nginx sustituye ${DOMAIN} en las plantillas al arrancar
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    # Recarga cada 6 h para tomar los certificados renovados
+    command: /bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'
+    networks:
+      - proxy
+
+  certbot:
+    image: certbot/certbot
+    container_name: certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    # Intenta renovar cada 12 h (solo renueva si faltan menos de 30 días)
+    entrypoint: /bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
+
+volumes:
+  mysql-data:
+
+networks:
+  proxy:
+    name: proxy-net
