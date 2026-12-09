@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { WifiOff } from "lucide-react";
-import { Logo } from "@/components/app/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,18 +36,7 @@ export function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-svh lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-sidebar p-10 text-sidebar-foreground lg:flex">
-        <Logo className="text-white" />
-        <div className="max-w-md space-y-4">
-          <h1 className="text-3xl font-semibold tracking-tight text-white">Organiza, conecta y contrata mejor.</h1>
-          <p className="text-sidebar-foreground/80">
-            Centraliza a tus candidatos, conoce en qué etapa está cada uno y no vuelvas a olvidar una entrevista.
-          </p>
-        </div>
-        <p className="text-xs text-sidebar-foreground/60">Capital Humano · Instálala en tu teléfono o computadora</p>
-      </section>
-
+    <main className="grid min-h-svh">
       <section className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-6">
           
